@@ -1,6 +1,6 @@
 Environment
-Checks: Python 3.10 or later. local_checks.py and separator.py use the standard library only; indep_checks.py needs python-sat (CaDiCaL); figures.py needs Matplotlib.
+Checks: Python 3.10 or later. local_checks.py and separator.py use the standard library only; indep_checks.py needs python-sat (CaDiCaL) and the geng program of nauty, which it calls at the fixed path /opt/homebrew/bin/geng (the Homebrew location on macOS; on other systems install nauty and make geng available at that path, as CI does with a symbolic link); figures.py needs Matplotlib.
 Command (from code/): uv run --with python-sat --with matplotlib python -B run_all.py
-Release replay: CPython 3.11.14, python-sat 1.9.dev27 matplotlib 3.11.2, macOS arm64, one thread.
-CI: ubuntu-latest, CPython 3.12 via uv, same command.
+Release replay: CPython 3.11.14, python-sat 1.9.dev27 matplotlib 3.11.2, nauty 2.9.3 (Homebrew), macOS arm64, one thread.
+CI: ubuntu-latest, CPython 3.12 via uv, nauty from the Ubuntu archive (nauty-geng linked to /opt/homebrew/bin/geng), same command.
 All decisions are exact (integer arithmetic, exhaustive search, SAT); outputs are compared byte for byte with code/results/. Not a locked container.

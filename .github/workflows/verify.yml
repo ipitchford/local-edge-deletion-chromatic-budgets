@@ -16,6 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - name: nauty geng at the path indep_checks.py calls
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q nauty
+          sudo mkdir -p /opt/homebrew/bin
+          sudo ln -s "$(command -v nauty-geng || command -v geng)" /opt/homebrew/bin/geng
       - name: Digests
         run: sha256sum -c SHA256SUMS
       - name: Every finite check (outputs compared exactly with code/results/)
