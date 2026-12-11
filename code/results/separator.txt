@@ -1,0 +1,3 @@
+Labelled ambient graphs on 5 vertices: 1024
+Exchange tests (all active subsets, optima and centres): 179440
+Two-colour enlargement tests: 32768

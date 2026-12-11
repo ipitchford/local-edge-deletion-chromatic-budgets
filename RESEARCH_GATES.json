@@ -1,0 +1,157 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 11 December 2026 for 0.1.0-candidate from the source checks made during revision (recorded in REVIEW.md), the bibliography in manuscript.tex and the paper. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Classification: a graph of infinite chromatic number obeying the budget f exists if and only if beta(f) = 0",
+   "unit": "proof",
+   "paperLocation": "Theorem 2.2; Sections 3 and 4",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "Erdős problems website entry #74 and the works it lists",
+     "query": "entry #74, its history and forum, with the works it lists (accessed 11 December 2026)"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "arXiv API metadata, Semantic Scholar (relevance search and the citing papers of Erdős-Hajnal-Szemerédi 1982), web search; Crossref for bibliographic records",
+     "query": "Erdős problem 74; almost/nearly/locally bipartite with chromatic number; made bipartite and infinite chromatic; odd cycle transversal with chromatic number; FrontierMath Erdős; power budgets n^(1-1/t); log n/log log n"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Left to Solve platform",
+     "query": "Erdős problem 74 entries, including the square-root variant and step H1"
+    }
+   ],
+   "closestPriorWork": "Adamczewski and Bloom 2026 (negative answer to #74 for some slow budget); Erdős-Hajnal-Szemerédi 1982; the εn case credited to Rödl on the Erdős problems website",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the question and the negative answer to #74 are due to others and credited; the exact classification is the contribution; no priority claim"
+  },
+  {
+   "claim": "Surviving colour counts: floor(t) + 3 for power budgets; one-colour window for irregular budgets; square-root budget between four and five",
+   "unit": "statement",
+   "paperLocation": "Corollary 2.3, Proposition 2.4, Theorem 5.1, Remark 5.2",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "Erdős problems website entry #74 and the works it lists",
+     "query": "entry #74, its history and forum, with the works it lists (accessed 11 December 2026)"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "arXiv API metadata, Semantic Scholar (relevance search and the citing papers of Erdős-Hajnal-Szemerédi 1982), web search; Crossref for bibliographic records",
+     "query": "Erdős problem 74; almost/nearly/locally bipartite with chromatic number; made bipartite and infinite chromatic; odd cycle transversal with chromatic number; FrontierMath Erdős; power budgets n^(1-1/t); log n/log log n"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "Left to Solve platform",
+     "query": "Erdős problem 74 entries, including the square-root variant and step H1"
+    }
+   ],
+   "closestPriorWork": "Left to Solve Lean proofs for the square-root variant; Lovász example as reported by Erdős-Hajnal-Szemerédi and Erdős",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "search of limited scope, not proof of novelty"
+  },
+  {
+   "claim": "Finite Gallai-Lovász exponent 1 - 1/(k-3)",
+   "unit": "statement",
+   "paperLocation": "Theorem 5.3",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "Erdős problems website entry #74 and the works it lists",
+     "query": "entry #74, its history and forum, with the works it lists (accessed 11 December 2026)"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "arXiv API metadata, Semantic Scholar (relevance search and the citing papers of Erdős-Hajnal-Szemerédi 1982), web search; Crossref for bibliographic records",
+     "query": "Erdős problem 74; almost/nearly/locally bipartite with chromatic number; made bipartite and infinite chromatic; odd cycle transversal with chromatic number; FrontierMath Erdős; power budgets n^(1-1/t); log n/log log n"
+    }
+   ],
+   "closestPriorWork": "Lovász example with exponent 1 - 1/(k-2) (as reported in Erdős-Hajnal-Szemerédi 1982 and Erdős 1981); Csorba 2007",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "search of limited scope, not proof of novelty"
+  },
+  {
+   "claim": "Signed-graph reductions and the separator refinement near integer powers",
+   "unit": "method",
+   "paperLocation": "Theorem 6.1, Proposition 7.1, Appendix B",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "arXiv API metadata, Semantic Scholar (relevance search and the citing papers of Erdős-Hajnal-Szemerédi 1982), web search; Crossref for bibliographic records",
+     "query": "Erdős problem 74; almost/nearly/locally bipartite with chromatic number; made bipartite and infinite chromatic; odd cycle transversal with chromatic number; FrontierMath Erdős; power budgets n^(1-1/t); log n/log log n"
+    }
+   ],
+   "closestPriorWork": "Wang 2025 (question on signed graphs); Kierstead-Szemerédi-Trotter 1984; Zaslavsky 1982; Kamal and Karasev 2022 (systolic estimates)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "ingredients credited in Sections 2, 6 and 7; no priority claim"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Erdős, Hajnal and Szemerédi (1982), On almost bipartite large chromatic graphs, Annals of Discrete Mathematics 12",
+   "usedFor": "the original question (Definition 3.1, Problem 3) and the reported Lovász example",
+   "readWhat": "Definition 3.1, Problem 3 and p. 121",
+   "evidenceLocator": "https://doi.org/10.1016/S0304-0208(08)73497-2",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Adamczewski and Bloom (2026), FrontierMath Erdős, arXiv:2609.25050",
+   "usedFor": "the negative answer to Erdős problem #74",
+   "readWhat": "Appendix B.2, Theorem 2 and the surrounding text",
+   "evidenceLocator": "https://arxiv.org/abs/2609.25050",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Bloom, Erdős problem #74 (website entry)",
+   "usedFor": "problem statement, attribution of the εn result",
+   "readWhat": "entry and comments",
+   "evidenceLocator": "https://www.erdosproblems.com/74",
+   "date": "2026-12-11"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "Does beta alone determine the surviving number of colours?",
+   "closingQuestion": "Is chi*(f) a function of beta(f)?",
+   "triedOrSearched": "one-colour window proved (Proposition 2.4); staircase example with beta = 1/3 as test case",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated in Section 8"
+  },
+  {
+   "limitation": "Three to four colours",
+   "closingQuestion": "Where between about log n/log log n and log n does the transition lie?",
+   "triedOrSearched": "four colours at O(log n) (Theorem 5.1)",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated in Section 8"
+  },
+  {
+   "limitation": "Integer exponents",
+   "closingQuestion": "Does a fixed multiple of n^(1-1/t) force at most t + 2 colours; can five colours survive under the square-root budget with coefficient one?",
+   "triedOrSearched": "one logarithm removed by Proposition 7.1",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated in Section 8"
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (five-role review, two proof audits by a second system, lead)",
+  "date": "2026-12-11",
+  "proposals": [
+   "irregular budgets",
+   "beta = 1 case",
+   "three-colour corollary for d = 1 by packing"
+  ],
+  "actions": [
+   "Proposition 2.4 proved",
+   "range {3, 4} at beta = 1 added with proof",
+   "not pursued: packing alone does not yield it (REVIEW.md)"
+  ]
+ }
+}

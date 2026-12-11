@@ -1,0 +1,9 @@
+Power endpoint checks: 396. Staircase exact one-third subsequence checks: 9.
+Exact split probabilities, 720 orders and 4 radius intervals: 1/16 1/16 0 0 0 0
+Signed lift graphs with digons on 4 vertices: 4096 by balanced number 1..4: [393, 3452, 250, 1]
+Signed cube on cycles, with and without one leaf: 10
+Cone (a,M,R) (1, 4, 3) fine vertices, images, incidence tests incl self: 10242 930 40962
+Cone edges, equator-cut edges: 10329 1160
+Cone (a,M,R) (1, 5, 4) fine vertices, images, incidence tests incl self: 57602 2442 230402
+Cone edges, equator-cut edges: 26405 1396
+Cone (a,M,R) (2, 4, 2) fine vertices, images, incidence tests incl self: 102604 15756 819608

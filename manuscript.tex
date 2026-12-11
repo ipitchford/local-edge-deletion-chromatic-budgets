@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,graphicx,xcolor,microtype,enumitem}
+\usepackage[colorlinks,linkcolor={blue!50!black},citecolor={blue!50!black},urlcolor={blue!50!black}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Question}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}
+\newcommand{\og}{\operatorname{og}}\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\chie}{\chi_{\mathrm e}}
+\setlength{\parskip}{3pt}\emergencystretch=2em
+\hypersetup{pdftitle={Local edge deletions and finite chromatic number},pdfauthor={Anonymous}}
+\title{Local edge deletions and finite chromatic number:\\ a classification of bipartisation budgets}
+\author{Anonymous}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{center}\small DOI \url{https://doi.org/10.5281/zenodo.25091168}\end{center}
+
+\begin{abstract}
+Suppose that every $n$-vertex subgraph of a graph $G$ can be made bipartite by deleting at most $f(n)$ edges. Erd\H os, Hajnal and Szemer\'edi asked in 1982 how slowly $f$ may grow if $G$ is to have infinite chromatic number, and Erd\H os later asked whether every function tending to infinity is possible (Erd\H os problem~\#74). The universal question was answered negatively in 2026 by Adamczewski and Bloom, who showed that some slowly growing budget forces three colours. This paper determines exactly which budgets allow infinite chromatic number. With $F(n)=\min_{m\ge n}f(m)$ and $R(N)=\max\{1,\max_{n\le N}n/\max(1,F(n))\}$, an infinitely chromatic graph obeying the budget exists if and only if $\log R(N)/\log N$ has lower limit zero. So every budget $O(n^{1-\varepsilon})$ forces finite chromatic number after deleting finitely many edges, while $n/\log n$ and other $n^{1-o(1)}$ budgets do not. For power budgets $O(n^{1-1/t})$ with $1<t<\infty$ the largest chromatic number that survives every finite edge deletion is exactly $\lfloor t\rfloor+3$; for irregular budgets the same exponent determines it to within one colour (two at integer reciprocals). We also find the uniform finite exponent in the Gallai--Lov\'asz question, $1-1/(k-3)$ for $k$ colours, give direct two-way reductions between the ordinary and signed Erd\H os--Gallai odd-girth problems, and reduce the loss at an integer power to a single logarithm. The proofs combine edge-disjoint short odd cycles, random and deterministic low-diameter partitions, and antipodal (Borsuk-type) graphs on finer and finer meshes. The work is AI-assisted, internally checked, not peer reviewed and not formally verified; the accompanying scripts check finite instances only.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+\emph{This section explains the question in plain terms, what was known before, what is new here, and how the paper is organised.}
+
+\subsection{The question}
+A graph is bipartite when its vertices can be split into two classes with every edge running between them; equivalently, it has no cycle of odd length. A graph of large chromatic number is far from bipartite \emph{globally}. Erd\H os, Hajnal and Szemer\'edi \cite{ehs} asked how close to bipartite such a graph can nevertheless be \emph{locally}: for a finite graph $H$ let $b(H)$ be the least number of edges whose deletion leaves a bipartite graph, and for a graph $G$ put
+\[
+ b_G(n)=\max\{\,b(G[X]) : X\subseteq V(G),\ |X|\le n\,\}.
+\]
+For infinite $G$ this is the maximum over $n$-vertex sets, the quantity of the original question, because every smaller set lies in an $n$-set; for finite $G$ it amounts to padding $G$ with isolated vertices. (Taking arbitrary rather than induced subgraphs gives the same maximum, since deleting edges cannot increase $b$.) If $G$ has infinite chromatic number then $b_G(n)\to\infty$, because a graph all of whose finite subgraphs are within a bounded number of edges of bipartite has finite chromatic number by compactness. In \cite[Definition~3.1 and Problem~3]{ehs} the authors asked how slowly $b_G$ can grow when $\chi(G)=\aleph_0$, for example whether $b_G(n)\le\log n$ is possible; Erd\H os repeated the question in \cite[pp.~169--170]{er81} and in \cite[Problem~7]{er87} asked whether \emph{every} function tending to infinity can be achieved. This is problem \#74 on the Erd\H os problems website \cite{ep74}.
+
+\subsection{What was known}
+Lov\'asz, generalising a theorem of Gallai, showed (as reported in \cite[p.~121]{ehs} and \cite[p.~169]{er81}) that for each $r\ge2$ there are finite graphs with chromatic number at least $r+2$ and $b_G(n)=O(n^{1-1/r})$; Erd\H os asked whether this exponent is best possible. Erd\H os, Hajnal and Szemer\'edi proved, among other results, that $O(n^{3/2})$ edge deletions per $n$-set are compatible with arbitrarily large chromatic number and that chromatic number above $\aleph_0$ forces $b_G(n)\ge\varepsilon n$. The Erd\H os problems website credits R\"odl \cite{rodl} with the existence of graphs of chromatic number $\aleph_0$ satisfying $b_G(n)\le\varepsilon n$ for any $\varepsilon>0$ \cite{ep74}; this is the special case $f=\varepsilon n$ of the existence half of Theorem~\ref{thm:main} below.
+
+The universal question was settled in 2026. Adamczewski and Bloom \cite[Appendix~B.2, Theorem~2]{fme} proved, with a formal Lean proof of the existence statement, that for some function $f\to\infty$ every graph obeying the budget $f$ has chromatic number at most three; their text indicates that the argument appears to work for $f$ of order $\log n/\log\log n$. Independently, a Lean proof on the Left to Solve platform \cite{lts} showed that the budget $\sqrt n$ forces finite chromatic number (with a bound depending on the graph), and a separate step \cite{h1} constructed, for every $\varepsilon>0$, finite graphs that are not three-colourable and satisfy $b(H)\le\varepsilon\sqrt{|V(H)|}$ on every subgraph. None of these determines which budgets are possible, or gives the surviving colour count for power budgets.
+
+\subsection{What this paper adds}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item \textbf{An exact classification of budgets} (Theorem~\ref{thm:main}). For any $f\to\infty$, an infinitely chromatic graph with $b_G\le f$ exists if and only if the \emph{budget exponent} $\beta(f)$ of Definition~\ref{def:beta} is zero. No regularity of $f$ is assumed. When $\beta>0$ the theorem gives an explicit colour bound after deleting a number of edges that depends only on $f$.
+\item \textbf{Sharp colour counts.} For $b_G(n)=O(n^{1-1/t})$, $1<t<\infty$, the largest number of colours that survives every finite edge deletion is $\lfloor t\rfloor+3$ (Corollary~\ref{cor:power}); for arbitrary budgets the exponent $\beta$ pins it down to within one colour, or two when $1/\beta$ is an integer (Proposition~\ref{prop:irregular}). At $\sqrt n$ this gives at most five colours; at $O(\log n)$ four colours are possible, so the first transition from three to four colours lies below $\log n$, and, if the indicated order of the Adamczewski--Bloom argument holds, above $\log n/\log\log n$.
+\item \textbf{The finite Gallai--Lov\'asz question.} For finite $k$-chromatic graphs of large odd girth, the infimum of the uniform cost exponent is $1-1/(k-3)$ under two natural uniform formulations (Theorem~\ref{thm:finite}), improving the exponent $1-1/(k-2)$ of the Lov\'asz example.
+\item \textbf{Signed graphs.} Two-way inequalities between the extremal odd girth of $p$-chromatic graphs and the extremal negative girth of signed graphs (Theorem~\ref{thm:signed}), answering a request of Wang \cite[\S5.3]{wang} for direct implications.
+\item \textbf{Near a critical power.} A deterministic separator argument shows that $b_G(n)\le c_dn^{1-1/d}/\log n$ already forces at most $d+2$ colours after finite deletion (Proposition~\ref{prop:border}).
+\end{enumerate}
+The contribution is the classification and the sharp thresholds; we claim no credit for settling problem \#74, which was already answered.
+
+\subsection{How the argument works, and how to read the paper}
+The upper bounds (few colours) rest on one observation: if a budget is much smaller than linear at the right scales, short odd cycles cannot be packed edge-disjointly, so a small set of edges meets all of them. Deleting such edge sets at geometrically growing scales leaves a graph that is bipartite on every ball of moderate radius, and a partition of the graph into pieces of bounded radius, repeated with staggered offsets, turns local bipartiteness into a global colouring with $d+2$ colours (Section~\ref{sec:upper}). The lower bounds (many colours) use antipodal graphs on a discretised sphere, whose chromatic number is forced by a parity count going back to Fan and Tucker, and whose local deletion cost is small because a random hyperplane cuts few short edges (Section~\ref{sec:construct}); refining the mesh along an extra coordinate gains one further colour (Section~\ref{sec:sharp}). Sections~\ref{sec:signed} and~\ref{sec:border} can be skipped on a first reading. Appendix~\ref{app:fan} gives the parity count and Appendix~\ref{app:border} the long estimates of Section~\ref{sec:border}.
+
+Table~\ref{tab:claims} lists every claim with its status and how it was checked, Table~\ref{tab:notation} the notation, and Figure~\ref{fig:landscape} the resulting picture for power budgets.
+
+\begin{table}[ht]\centering\small
+\caption{Claims, status and checks. ``Proof'' means a complete argument in this paper; ``finite check'' means exact computation on small instances by the accompanying scripts, which cannot verify an asymptotic statement.}\label{tab:claims}
+\begin{tabularx}{\textwidth}{@{}lXll@{}}\toprule
+Claim & Statement & Where proved & Finite checks\\\midrule
+Thm \ref{thm:main} & infinite $\chi$ possible iff $\beta(f)=0$ & \S\S\ref{sec:upper},\ref{sec:construct} & staircase exponent; $B_{d,M}$\\
+Prop \ref{prop:irregular} & $\beta$ fixes the largest $\chie$ within one colour (two at integer $1/\beta$) & \S\ref{sec:construct} & ---\\
+Cor \ref{cor:power} & power budgets: largest $\chie=\lfloor t\rfloor+3$ & \S\ref{sec:sharp} & expanding layers, $a=1$\\
+Thm \ref{thm:expand} & expanding-layer graphs, $\chie\ge a+3$ & \S\ref{sec:sharp} & not 3-colourable at 3 sizes\\
+Thm \ref{thm:finite} & finite exponent $1-1/(k-3)$ & \S\ref{sec:sharp} & ---\\
+Thm \ref{thm:signed} & signed/ordinary reductions & \S\ref{sec:signed} & all signed graphs on 4 vertices\\
+Prop \ref{prop:border} & logarithmic refinement at integer powers & App.~\ref{app:border} & ---\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]\centering\small
+\caption{Notation.}\label{tab:notation}
+\begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
+$b(H)$ & fewest edges whose deletion makes the finite graph $H$ bipartite\\
+$b_G(n)$ & maximum of $b(G[X])$ over sets $X$ of at most $n$ vertices\\
+$f$, $F$ & budget $f:\N_{\ge1}\to[0,\infty)$, $f\to\infty$; its tail minimum $F(n)=\min_{m\ge n}f(m)$\\
+$R(N)$, $\beta$ & running ratio and budget exponent, Definition~\ref{def:beta}\\
+$\chie(G)$ & $\min\{\chi(G-D): D\subseteq E(G)$ finite$\}$, colours surviving finite edge deletion\\
+$\og(H)$ & odd girth: length of a shortest odd cycle ($\infty$ if none)\\
+$N[U]$ & closed neighbourhood of a vertex set $U$\\
+$B_{d,M}$ & lattice antipodal graph on $\{x\in\Z^{d+1}:\|x\|_\infty=M\}$, \S\ref{sec:construct}\\
+$c_d$, $C_a$ & constants depending only on $d$ or $a$, which may change from line to line\\
+$\lambda(n,p)$, $\lambda_s(n,p)$ & extremal odd girth and negative girth, \S\ref{sec:signed}\\
+$\log$ & natural logarithm unless a base is shown\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.92\textwidth]{figure1.pdf}
+\caption{Largest number of colours $\chie$ surviving finite edge deletion under a power budget $b_G(n)=O(n^{1-1/t})$ (Corollary~\ref{cor:power}): the value is $\lfloor t\rfloor+3$, a step function of the exponent $1-1/t$; at integer $t$ (open circles) the value $t+3$ is attained with some constant, and the optimal constant is open. The square marks the three-colour result of Adamczewski and Bloom at about $\log n/\log\log n$; the triangle marks four colours at $O(\log n)$ (Theorem~\ref{thm:expand}). Every budget $n^{1-o(1)}$ in the sense of Theorem~\ref{thm:main} admits infinite chromatic number.}\label{fig:landscape}
+\end{figure}
+
+\paragraph{Status.} The proofs were developed with AI assistance and checked internally by independent AI readings, adversarial audits and exact computation on small instances. They have not been peer reviewed and no theorem here is formally verified. The formal (Lean) results cited above certify their own statements only, and no argument below relies on them.
+
+\section{The classification}\label{sec:main}
+\emph{This section defines the budget exponent, states the main theorem and its corollaries, and works through examples.}
+
+\begin{definition}\label{def:beta}
+Let $f:\N_{\ge1}\to[0,\infty)$ tend to infinity. Put
+\[
+ F(n)=\min_{m\ge n} f(m),\qquad
+ R(N)=\max\Bigl\{1,\max_{1\le n\le N}\frac{n}{\max\{1,F(n)\}}\Bigr\},\qquad
+ \beta(f)=\liminf_{N\to\infty}\frac{\log R(N)}{\log N}.
+\]
+\end{definition}
+The tail minimum $F$ is forced on us: by definition $b_G$ is nondecreasing and $b_G\le f$ is equivalent to $b_G\le F$. The quantity $n/F(n)$ measures how far the budget falls below linear at size $n$, and $R(N)$ records the worst such shortfall up to $N$. Changing finitely many values of $f$ does not change $\beta$.
+
+\begin{theorem}[Budget criterion]\label{thm:main}
+Let $f\to\infty$. There is a graph $G$ of infinite chromatic number with $b_G(n)\le f(n)$ for every $n$ if and only if $\beta(f)=0$. When $\beta(f)=0$ such a $G$ can be taken countable and locally finite, a disjoint union of finite graphs. When $\beta(f)>0$, for every integer $d>1/\beta(f)$ there is a number $K=K(f,d)$ such that every graph $G$ (of any cardinality) with $b_G\le f$ becomes $(d+2)$-colourable after deleting at most $K$ edges.
+\end{theorem}
+Restoring $K$ deleted edges costs at most $K$ further colours (give one endpoint of each a new colour), so $\beta>0$ also gives $\chi(G)\le d+2+K$.
+
+\paragraph{Reading the condition.} $\beta(f)=0$ means the budget is nearly linear on arbitrarily long stretches of the logarithmic scale: for every $0<\varepsilon<1$ and $K>1$ there are arbitrarily large integers $A$ with
+\begin{equation}\label{eq:windows}
+ F(m)\ge m^{1-\varepsilon}\qquad(A\le m\le A^K).
+\end{equation}
+Indeed, if $\beta=0$, take $N$ large with $R(N)\le N^{\varepsilon/(2K)}$ and $A=\lfloor N^{1/K}\rfloor$; for $A\le m\le N$ we have $F(m)\ge m/R(N)\ge m^{1-\varepsilon}$ once $N$ is large, and the window up to $A^K\le N$ is covered. Conversely, given \eqref{eq:windows} with an integer $K$ at $N=A^K$, each $n<A$ contributes a ratio at most $A-1<N^{1/K}$ and each $A\le n\le N$ a ratio at most $N^{\varepsilon}$, so $R(N)\le N^{\max(1/K,\varepsilon)}$; let $K\to\infty$ and $\varepsilon\to0$.
+
+\paragraph{Examples.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item $f(n)=\sqrt n$: $R(m^2)=m$, so $\beta=1/2$. More generally $f(n)=Cn^{1-1/t}$ has $\beta=1/t$, and every budget $O(n^{1-\varepsilon})$ has $\beta\ge\varepsilon$.
+\item $f(n)=n/\log(2+n)$ or $n\exp(-\sqrt{\log n})$: $R(N)=N^{o(1)}$, so $\beta=0$ and infinite chromatic number is possible.
+\item \emph{A staircase.} Let $a_1=2$, $a_{i+1}=a_i^2$, $f(1)=1$ and $f(n)=a_i$ on $[a_i,a_{i+1})$. The budget equals $n$ infinitely often, yet $\beta=1/3$: for $N\in[a_i,a_{i+1})$, the previous plateau gives a ratio $(a_i-1)/a_{i-1}=(1-o(1))\sqrt{a_i}$ and the current one gives $N/a_i$, so $R(N)\ge\max((1-o(1))\sqrt{a_i},N/a_i)\ge N^{1/3-o(1)}$, with equality up to $1+o(1)$ at $N=\lfloor a_i^{3/2}\rfloor$. So a budget touching $n$ on a sparse set does not suffice.
+\item If instead $a_{i+1}=\lceil a_i^{1+i^{-1/2}}\rceil$, the plateaus are short on the logarithmic scale: the largest ratio up to $a_{i+1}$ is about $a_i^{i^{-1/2}}=a_{i+1}^{o(1)}$, so $\beta=0$. (Exponents $1+1/i$ also give $\beta=0$, but from $a_1=2$ they collapse to $a_i=2^i$, so $R$ stays below $2$: a trivial example.)
+\end{itemize}
+
+\paragraph{How many colours survive?} Write $\chie(G)=\min\{\chi(G-D):D\subseteq E(G),\ |D|<\infty\}$.
+
+\begin{corollary}[Exact power law]\label{cor:power}
+Let $1<t<\infty$. Among infinite graphs with $b_G(n)=O(n^{1-1/t})$ (the implied constant may depend on $G$), the largest value of $\chie(G)$ is exactly $\lfloor t\rfloor+3$. For nonintegral $t$ the maximum is attained even under $b_G(n)\le cn^{1-1/t}$ for any fixed $c>0$; for integral $t$ we only assert attainment with some constant.
+\end{corollary}
+In particular $b_G(n)\le\sqrt n$ implies $\chie(G)\le5$, with a deletion bound uniform over all such graphs, and $\chie(G)\ge4$ is possible under $b_G(n)\le\sqrt n$ (Remark~\ref{rem:sqrt}); whether five colours can survive with coefficient one is open. Bounded $b_G$ gives $\chie(G)\le2$: delete every edge of a maximal family of edge-disjoint odd cycles, which is finite.
+
+\begin{proposition}[Irregular budgets]\label{prop:irregular}
+Let $f\to\infty$ with $\beta=\beta(f)>0$ and let $\chi^*(f)$ be the supremum of $\chie(G)$ over graphs with $b_G\le f$. Then $\chi^*(f)\ge3$, $\chi^*(f)\ge a+2$ for every integer $1\le a<1/\beta$, and $\chi^*(f)\le d+2$ for every integer $d>1/\beta$. Consequently $\chi^*(f)\in\{\lceil1/\beta\rceil+1,\lceil1/\beta\rceil+2\}$ if $1/\beta\notin\Z$, $\chi^*(f)\in\{t+1,t+2,t+3\}$ if $1/\beta=t\in\Z$ with $t\ge2$, and $\chi^*(f)\in\{3,4\}$ if $\beta=1$. The supremum is attained, since it is taken over a nonempty set of integers bounded by Theorem~\ref{thm:main}.
+\end{proposition}
+The upper bound is Theorem~\ref{thm:main}; the lower bound is proved in Section~\ref{sec:construct}. Corollary~\ref{cor:power} shows that the upper value is attained by power budgets. Whether $\beta$ alone determines $\chi^*$ is open; the staircase above ($\beta=1/3$, so $4\le\chi^*\le6$) is a natural test case.
+
+\paragraph{Comparison with earlier results.} The $\varepsilon n$ result attributed to R\"odl is the case $f=\varepsilon n$ ($\beta=0$) of Theorem~\ref{thm:main}. The negative answer of Adamczewski and Bloom concerns very slow budgets: there $\beta=1$, where Theorem~\ref{thm:main} gives only $\chie\le4$ but Theorem~\ref{thm:expand} shows that four colours can survive at $O(\log n)$; their three-colour bound, at a budget indicated to be of order $\log n/\log\log n$, is therefore close to optimal and not implied by our methods; the disjoint union of odd cycles in the proof of Proposition~\ref{prop:irregular} shows that three is the right count there. For the budget $\sqrt n$, the Left to Solve proof \cite{lts} gives finite chromatic number with a bound depending on the graph; Theorem~\ref{thm:main} gives five colours after a uniformly bounded number of deletions.
+
+\paragraph{Origin of the ingredients.} The expanding sets in Section~\ref{sec:upper} are taken from the square-root argument of \cite{lts}; our change is to keep an \emph{edge} transversal at the preceding scale, which lets a path stop at its first marked vertex. The random partitions are those of C\u alinescu, Karloff and Rabani \cite{ckr} (see also Bartal \cite{bartal}). The antipodal graphs and the parity count are Borsuk-graph constructions in the tradition of Fan's lemma \cite{fan}; see Matou\v{s}ek \cite{mat} for background. The expanding mesh in Section~\ref{sec:sharp} is suggested by the finite step \cite{h1}, and the map used there is Csorba's Construction~8 \cite{csorba}. The separator exchange of Section~\ref{sec:border} is familiar from systolic estimates \cite{kk}.
+
+\section{Few colours: the short-cycle obstruction}\label{sec:upper}
+\emph{This section proves the ``only if'' direction of Theorem~\ref{thm:main}. Theorem~\ref{thm:cover} turns small edge sets hitting all short odd cycles into a colouring; the budget supplies such edge sets by a packing argument.}
+
+Every closed walk of odd length contains an odd cycle (split it at a repeated vertex), so $\og$ may be computed using closed walks.
+
+\begin{lemma}[Random partition]\label{lem:pad}
+Let $P$ be a nonempty finite set of vertices of a graph, with the graph metric (distances between components are infinite), and let $0<r<B$. There is a random partition of $P$ into pieces, each contained in a ball of radius $2B$ about a point of $P$, such that for every fixed $x\in P$
+\[
+ \Pr\bigl[P\cap B(x,r)\text{ meets two pieces}\bigr]\le\frac{2r}{B}(1+\log|P|).
+\]
+\end{lemma}
+\begin{proof}
+Choose $u$ uniformly in $[B,2B]$ and order $P$ uniformly at random, independently. Assign each point to the first centre in the order that lies within distance $u$. Order the centres at finite distance from $x$ by distance from $x$, breaking ties in advance. If the ball meets two pieces, then the first centre in the random order within distance $u+r$ of $x$ has distance in $[u-r,u+r]$. For the centre of distance rank $q$ this needs $u$ in an interval of length at most $2r$ (probability at most $2r/B$) and that centre to precede the $q-1$ nearer ones (probability $1/q$). Summing $2r/(Bq)$ over $q\le|P|$ gives the bound. This is the argument of \cite{ckr}.
+\end{proof}
+
+\begin{lemma}[Cover to colouring]\label{lem:plus}
+If sets $U_1,\dots,U_q$ cover the vertices of a graph and each closed neighbourhood $N[U_i]$ induces a bipartite graph, then the graph is $(q+1)$-colourable.
+\end{lemma}
+\begin{proof}
+Fix a bipartition of each $N[U_i]$ and let $P_i$ be one side. Give a vertex lying in some $P_i$ the least such index $i$; each such class is independent. A vertex in no $P_i$ lies in some $U_i$ on the other side, so all its neighbours lie in $P_i$. Hence the remaining vertices are independent and take colour $q+1$.
+\end{proof}
+
+\begin{theorem}[Short cycles and colours]\label{thm:cover}
+Let $s>0$ and $C\ge1$. Suppose that for every sufficiently large integer $l$ there is an edge set $E(l)$ with $|E(l)|\le Cl^s$ and $\og(G-E(l))>l$. Then for every integer $d>s$, deleting at most $K(C,s,d,l_0)$ edges makes $G$ $(d+2)$-colourable, where $l_0$ is the scale from which $E(l)$ exists.
+\end{theorem}
+
+\begin{proof}
+\emph{Outline.} We delete one transversal $E_J$, grow layers outwards from the marked vertices, root each vertex at the first marked vertex it reaches, and then cover the layers by $d+1$ families of bounded-radius pieces, staggered so that each layer is handled by $d$ of them. Each piece has a bipartite neighbourhood because the odd girth at the relevant scale exceeds its diameter, and Lemma~\ref{lem:plus} then gives $d+2$ colours.
+
+\emph{Layers.} Fix a large integer $J$ (chosen at the end, depending only on $C,s,d,l_0$). For $j\ge J$ let $E_j=E(2^j)$ and let $T_j$ be the set of endpoints of $E_j$. Put $H=G-E_J$; this deletes at most $C2^{sJ}$ edges. Distances are taken in $H$ unless stated otherwise. Starting from $C_{J-1}=\varnothing$ define
+\[
+ C_j=N_H[C_{j-1}]\cup T_j,\qquad A_j=C_j\setminus C_{j-1},\qquad P_j=\bigcup_{i=J}^{j}T_i\qquad(j\ge J).
+\]
+Since $C_j$ contains all neighbours of $C_{j-1}$, an edge of $H$ joins layers $A_i,A_j$ only if $|i-j|\le1$, and the set $W=V\setminus\bigcup_jC_j$ has no edges to $\bigcup_jC_j$. The set $W$ contains no vertex of any $T_j$, so $H[W]=(G-E_j)[W]$ has odd girth greater than $2^j$ for every $j$; thus $H[W]$ is bipartite and uses two colours that can be reused below, $W$ being anticomplete to the layers. Also $|P_j|\le\sum_{i\le j}2C2^{si}\le C'2^{sj}$ with $C'$ independent of $J$.
+
+\emph{Roots.} Every $v\in A_j$ has an $H$-path of length at most $j-J$ to $P_j$: trace back how $v$ entered the growing sets. Let $x(v)$ be the first vertex of $P_j$ on such a path (possibly $v$ itself). The initial segment up to $x(v)$ contains no other vertex of $P_j$, so it uses no edge of $E_i$ for $J\le i\le j$ (both endpoints of such an edge lie in $T_i\subseteq P_j$). Hence it survives in $H-E_i$ for all these $i$.
+
+\emph{Staggering.} Use $q=d+1$ indices $0,\dots,d$. Group consecutive layers into triples $\{J,J+1,J+2\},\{J+3,J+4,J+5\},\dots$; on triple number $h=0,1,\dots$ omit index $h\bmod q$ and call the other $d$ indices \emph{active}. For a fixed index its active layers form blocks $[a,b]$ of at most $3d$ consecutive layers, separated by three omitted layers. Since edges join only equal or consecutive layers, the closed neighbourhoods of two different blocks of one index are disjoint and have no edges between them.
+
+\emph{Pieces.} For a block $[a,b]$ put $i=\max(J,a-2)$ and work in $H_i=H-E_i$, whose odd girth exceeds $2^i$. The subgraph of $H$ induced on the closed neighbourhood of the block equals the subgraph of $H_i$ induced there: for $i>J$ this neighbourhood lies in layers $\ge a-1$, while $T_i\subseteq C_i\subseteq C_{a-2}$; for $i=J$ nothing further was removed. Apply Lemma~\ref{lem:pad} to $P_b$ in the metric of $H_i$ with
+\[
+ B=2^i/16,\qquad r=2b+5
+\]
+(an empty $P_b$ needs no partition). For $J$ large, $r<B$ in every block, because $b-i\le 3d+2$.
+
+\emph{Covering.} For each $j$ in the block, let the set $U$ for this index and block contain all $v\in A_j$ such that $P_b\cap B_{H_i}(x(v),r)$ lies in a single piece; say $v$ belongs to that piece. For each $x\in P_j$, Lemma~\ref{lem:pad} bounds the failure probability by $K_0(j+1)^22^{-j}$, uniformly over the $d$ active indices of layer $j$, since $b-j$ and $j-i$ are bounded in terms of $d$ and $\log|P_b|=O(j)$. The partitions for distinct blocks are independent, and the $d$ active indices of a layer use distinct blocks. A vertex $v\in A_j$ is uncovered only if the test fails at $x(v)$ for all $d$ active indices, so the probability that some pair $(j,x)$ with $x\in P_j$ fails for all its active indices is at most
+\[
+ \sum_{j\ge J}C'2^{sj}\bigl(K_0(j+1)^22^{-j}\bigr)^d,
+\]
+which is less than one for $J$ large, because $d>s$. There are countably many tests, even if $G$ is uncountable, since each $P_j$ is finite. Fix partitions passing every test; then every vertex of every layer lies in some $U$.
+
+\emph{Bipartite neighbourhoods.} Fix an index, a block and a piece. If two vertices $v,w$ of the block assigned to $U$ are at $H$-distance at most three, a joining path of length at most three lies in the closed neighbourhood of the block and hence in $H_i$; with the root paths (length at most $b$ each) this shows $\dist_{H_i}(x(v),x(w))\le2b+3<r$, so $x(w)\in B_{H_i}(x(v),r)$ and $v,w$ belong to the same piece. Consequently the closed neighbourhoods of the parts of $U$ belonging to different pieces are disjoint and have no edges between them. For one piece, all these neighbourhoods lie in an $H_i$-ball of radius at most $2B+b+1$ about its centre. For $J$ large, $2(2B+b+1)+1<2^i$, so an edge joining two vertices at the same distance from the centre would close an odd walk of length less than $2^i$ in $H_i$, which is impossible. Colouring by parity of distance from the centre therefore bipartitions the neighbourhood in $H_i$, hence in $H$ by the equality of induced subgraphs. Taking the union over the blocks and pieces of each index, the $d+1$ sets $U$ cover all layers and have bipartite closed neighbourhoods, so Lemma~\ref{lem:plus} colours the layers with $d+2$ colours; $W$ reuses two of them.
+\end{proof}
+
+\begin{proof}[Proof of the ``only if'' part of Theorem~\ref{thm:main}]
+Suppose $\beta>0$ and $d>1/\beta$ is an integer. Choose $1/d<\gamma<\beta$. For large $l$ put $N=\lceil(4l)^{1/\gamma}\rceil$; then $R(N)\ge N^\gamma\ge4l$, so some $n\le N$ has $n\ge4l$ and $F(n)\le n/(4l)$. Then $G$ has no $\lfloor n/l\rfloor$ edge-disjoint odd cycles of length at most $l$: their union has at most $n$ vertices, enlarging it to an $n$-set gives a set $X$ with $b(G[X])\ge\lfloor n/l\rfloor>n/(4l)\ge F(n)\ge b_G(n)$, since each cycle needs its own deleted edge, a contradiction. Take a maximal family of edge-disjoint odd cycles of length at most $l$; it has fewer than $n/l$ cycles, and the set $E(l)$ of all their edges has $|E(l)|<n\le N=O(l^{1/\gamma})$ edges and meets every odd cycle of length at most $l$. Apply Theorem~\ref{thm:cover} with $s=1/\gamma<d$. The deletion bound depends only on the constants, which depend only on $f$ and $d$.
+\end{proof}
+
+\section{Infinitely many colours: antipodal lattice graphs}\label{sec:construct}
+\emph{This section proves the ``if'' direction of Theorem~\ref{thm:main} and the lower bound of Proposition~\ref{prop:irregular}, using one family of finite graphs.}
+
+For integers $d\ge1$ and $M\ge2$ let $B_{d,M}$ be the graph on
+\[
+ V_{d,M}=\{x\in\Z^{d+1}:\|x\|_\infty=M\}
+\]
+in which distinct $x,y$ are adjacent when $\|x+y\|_\infty\le1$, that is, when $y$ is nearly antipodal to $x$. It has $(2M+1)^{d+1}-(2M-1)^{d+1}\le c_dM^d$ vertices and maximum degree at most $3^{d+1}$.
+
+\begin{lemma}\label{lem:cube}
+$\chi(B_{d,M})\ge d+2$, $\og(B_{d,M})\ge2M$, and $b(H)\le c_d|V(H)|/M$ for every subgraph $H$.
+\end{lemma}
+\begin{proof}
+Odd girth: reverse the sign of every second vertex of an odd closed walk $x_0,x_1,\dots,x_{2m+1}=x_0$. Consecutive terms of the resulting sequence differ by at most one in $\ell_\infty$ norm, and it runs from $x_0$ to $-x_0$, which are at distance $2M$; so the walk has length at least $2M$.
+
+Edge cost: take independent uniform $a_1,\dots,a_{d+1}\in[-1,1]$ and colour $x$ by the sign of $a\cdot x$ (ties have probability zero). If an edge $xy$ is monochromatic then $|a\cdot x|\le|a\cdot x+a\cdot y|\le\|a\|_1\|x+y\|_\infty\le d+1$. Conditioning on all coordinates of $a$ except one coordinate $i$ with $|x_i|=M$, this has probability at most $(d+1)/M$. Summing over the edges of $H$ and using the degree bound gives an expected number of monochromatic edges at most $3^{d+1}(d+1)|V(H)|/M$; some colouring does at least as well.
+
+Chromatic number: this is the antipodal parity count of Fan \cite{fan}, given in Appendix~\ref{app:fan}.
+\end{proof}
+
+\begin{proof}[Proof of the ``if'' part of Theorem~\ref{thm:main}]
+Suppose $\beta=0$. For $d=1,2,\dots$ choose $N_d$ with $R(N_d)\le N_d^{1/(2d)}$, so large that $M_d=\lfloor(N_d/c_d)^{1/d}\rfloor$ satisfies
+\[
+ c_dR(N_d)/M_d\le2^{-d},\qquad F(2M_d)\ge1,
+\]
+and $|V(B_{d,M_d})|\le N_d$. Let $G$ be the disjoint union of the $B_{d,M_d}$. Let $X$ be a set of $m$ vertices of the block $B_{d,M_d}$. If $m<2M_d$ then $G[X]$ is bipartite by the odd girth bound. Otherwise $2M_d\le m\le N_d$, so $m/\max(1,F(m))\le R(N_d)$ and $F(m)\ge F(2M_d)\ge1$; hence $b(G[X])\le c_dm/M_d\le2^{-d}m/R(N_d)\le2^{-d}F(m)$. For an $n$-set meeting the blocks in $m_d$ vertices, add these bounds and use that $F$ is nondecreasing: the total is at most $\sum_d2^{-d}F(n)\le F(n)\le f(n)$. The blocks have unbounded chromatic number, so $\chi(G)$ is infinite.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Proposition~\ref{prop:irregular}]
+For $\chi^*(f)\ge3$, choose odd lengths $L_1<L_2<\cdots$ with $F(L_i)\ge i$ and let $G$ be the disjoint union of cycles of these lengths. An $n$-vertex subgraph containing $k$ complete cycles has $n\ge L_k$, so its cost is at most $k\le F(L_k)\le F(n)$; and a finite deletion leaves an odd cycle, so $\chie(G)=3$. For the main bound let $1\le a<1/\beta$ and choose $\beta<\gamma<1/a$. Infinitely many $N$ satisfy $R(N)\le N^\gamma$, and for these $R(N)/N^{1/a}\to0$. Choose such $N_1<N_2<\cdots$ with $M_i=\lfloor(N_i/c_a)^{1/a}\rfloor$ satisfying $c_aR(N_i)/M_i\le2^{-i}$, $F(2M_i)\ge1$ and $|V(B_{a,M_i})|\le N_i$, and let $G$ be the disjoint union of the graphs $B_{a,M_i}$. The estimate in the preceding proof, with $d$ replaced by $a$ in the block and $2^{-d}$ by $2^{-i}$, gives $b_G\le F\le f$. A finite set of edges meets only finitely many blocks, and each block has chromatic number at least $a+2$ by Lemma~\ref{lem:cube}; so $\chie(G)\ge a+2$.
+\end{proof}
+
+\paragraph{A stronger reading.} If $G$ has infinite chromatic number then its own profile $b_G$ tends to infinity, so $\beta(b_G)=0$. Thus on the windows \eqref{eq:windows} an infinitely chromatic graph must contain a hard $m$-vertex subgraph at \emph{every} size of the window; the witnesses need not be nested.
+
+\section{Sharp colour counts}\label{sec:sharp}
+\emph{The lattice graphs of Section~\ref{sec:construct} reach one colour fewer than the upper bound. This section gains the missing colour by refining the mesh along an extra coordinate, proves Corollary~\ref{cor:power}, and answers the finite Gallai--Lov\'asz question.}
+
+\begin{theorem}[Expanding layers]\label{thm:expand}
+For each integer $a\ge1$ there is a countable, locally finite graph $G$ with $\chie(G)\ge a+3$ and
+\[
+ b_G(n)=O(\log(2+n))\ (a=1),\qquad b_G(n)=O_a(n^{1-1/a})\ (a\ge2).
+\]
+Moreover $G$ can be chosen so that every subgraph with fewer than any prescribed number of vertices is bipartite.
+\end{theorem}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.95\textwidth]{figure2.pdf}
+\caption{One block of the expanding-layer graph of Theorem~\ref{thm:expand} for $a=1$, drawn with $M=2$, $R=2$: at height $h$ the vertices are the mesh points of mesh $1/(2^{|h|}M)$ on the boundary of the square $[-1,1]^2$. Vertices at heights $h,k$ with $|h+k|\le1$ are adjacent when nearly antipodal, and the poles close the construction at heights $\pm R$.}\label{fig:layers}
+\end{figure}
+
+\begin{proof}
+\emph{One block.} Let $M\ge4$ and $R\ge2$ be integers and $L_j=2^jM$ for $0\le j\le R$. At each height $h\in\{-R,\dots,R\}$ take the vertices $(u,h)$ with $u\in L_{|h|}^{-1}\Z^{a+1}$ and $\|u\|_\infty=1$. Add two poles $P_+$ and $P_-$, adjacent to each other, with $P_+$ adjacent to every vertex at height $-R$ and $P_-$ to every vertex at height $R$. Two distinct non-pole vertices are adjacent when
+\begin{equation}\label{eq:rule}
+ |h+k|\le1\qquad\text{and}\qquad\|u+v\|_\infty\le\frac{3}{\min(L_{|h|},L_{|k|})}.
+\end{equation}
+Away from the poles all degrees are bounded in terms of $a$, since only three heights are possible for a neighbour and the meshes differ by a factor at most two. Deleting all edges incident with vertices at height zero, of which there are $O_a(M^a)$, leaves a bipartite graph (deleting only the edges with both ends at height zero would not suffice): colour by the sign of the height, with $P_+$ positive and $P_-$ negative.
+
+\emph{Chromatic number at least $a+3$.} Consider the boundary of the box $[-1,1]^{a+1}\times[-R-1,R+1]$ with a fine antipodally symmetric triangulation: on the side faces horizontal mesh $1/L_R$ and vertical step one, using the increasing-coordinate simplices of Appendix~\ref{app:fan}, and the same horizontal mesh on the two end faces. Define $\pi$ on its vertices: the end face at height $R+1$ goes to $P_+$ and the end face at height $-R-1$ to $P_-$; a vertex at another height $h$ goes to a nearest mesh point of mesh $1/L_{|h|}$ at that height, ties broken towards zero. Then $\pi(-x)=-\pi(x)$ with $-P_\pm=P_\mp$, and $\pi$ preserves the boundary of the horizontal cube. If $x,y$ lie in a common simplex then $\pi(x)$ and $-\pi(y)$ are distinct and adjacent: for non-poles the horizontal discrepancy of $x$ and $-(-y)$ before rounding is at most $1/L_R$, the two roundings add at most half of each mesh, which is within \eqref{eq:rule}, and the images cannot coincide because that would need horizontal discrepancy two; if $x$ lies on the top face then $y$ is on that face or at height $R$, and $\pi(x)=P_+$ is adjacent to $-\pi(y)$, which is $P_-$ or lies at height $-R$; the bottom face is symmetric. A proper colouring with $a+2$ colours, pulled back by $\pi$, would give the signed labelling of Appendix~\ref{app:fan} on an $(a+1)$-sphere with only $a+1$ magnitudes, which the parity count excludes. In the terminology of Csorba \cite[Construction~8]{csorba}, $\pi$ is a homomorphism into the block from the graph of the fine triangulation. The fine triangulation is used only in the proof; the block itself has the varying meshes \eqref{eq:rule}.
+
+\emph{Small subsets.} Let $X$ be a set of $m<R$ vertices. Some absolute height $h_0\in\{1,\dots,R\}$ is not used by $X$. No edge of $X$ joins absolute heights on the two sides of $h_0$. On the part above $h_0$ (including any pole) colour by the sign of the height. On the part below, colour by the sign of $a'\cdot u$ for a random $a'$ uniform in $[-1,1]^{a+1}$, as in Lemma~\ref{lem:cube}. An edge whose smaller absolute height is $j$ is monochromatic with probability at most $3(a+1)/L_j$; charge it to its endpoint at that height. If $m_j$ vertices of $X$ lie at absolute height $j$, the expected cost is at most
+\begin{equation}\label{eq:small}
+ C_a\sum_{j<h_0}\frac{m_j}{L_j},\qquad m_j\le C_aL_j^a,\qquad\sum_jm_j\le m.
+\end{equation}
+In particular every set of $m<R$ vertices costs at most $C_am/M$, so a block has odd girth at least $\min(R,M/C_a)$.
+
+\emph{Combining blocks.} Take $R=\lceil M^{a^2/(a-1)}\rceil$ for $a\ge2$ and $R=2^M$ for $a=1$, and form $G$ as the disjoint union of blocks whose first meshes $M$ grow so fast that each new $M$ is at least $2^{R+1}$ times the previous one. Then all mesh scales of all blocks form a sequence growing at least geometrically. Let $X$ have $n$ vertices. In each block where $X$ has at least $R$ vertices, delete the $O_a(M^a)$ edges incident with height zero; the sum of $M^a$ over such blocks is at most a constant times its largest term, which is at most $n^{1-1/a}$ for $a\ge2$ (since $R^{1-1/a}\ge M^a$) and $O(\log n)$ for $a=1$ (since $\log_2R=M$). In every other block use \eqref{eq:small}: summing $C_am_j/L_j\le C_aL_j^{a-1}$ over the distinct scales $L_j\le n^{1/a}$ gives $O_a(n^{1-1/a})$ for $a\ge2$ and $O(\log(2+n))$ for $a=1$, and the scales $L_j>n^{1/a}$ contribute at most $C_an/n^{1/a}$ in total. These bounds do not depend on the first mesh size; taking it large makes $C_am/M<1$, hence the cost zero, for all $m$ below any prescribed order. Finally, a finite edge set misses all but finitely many blocks, each of chromatic number at least $a+3$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:power}]
+For $f(n)=Cn^{1-1/t}$ we have $\beta=1/t$, so Theorem~\ref{thm:main} with $d=\lfloor t\rfloor+1>t$ gives $\chie\le\lfloor t\rfloor+3$. For the lower bound apply Theorem~\ref{thm:expand} with $a=\lfloor t\rfloor$. If $t$ is not an integer, $1-1/a<1-1/t$ (for $a=1$ the bound is logarithmic), so the cost is $o(n^{1-1/t})$ uniformly in the first mesh size: given $c>0$, first fix $n_0$ beyond which the bound is below $cn^{1-1/t}$, then take the first mesh so large that all orders below $n_0$ cost nothing. If $t$ is an integer the construction gives $O(n^{1-1/t})$ with some constant.
+\end{proof}
+
+\begin{remark}\label{rem:sqrt}
+Under $b_G(n)\le\sqrt n$ exactly, Theorem~\ref{thm:main} gives $\chie\le5$ and Theorem~\ref{thm:expand} with $a=1$ (cost $O(\log n)\le\sqrt n$ for large $n$, and no cost below any prescribed order) gives a graph with $\chie\ge4$. Whether $\chie=5$ is possible with coefficient one is open.
+\end{remark}
+
+The same results hold for deletion of finitely many \emph{vertices} in place of edges: the upper bound can be realised by deleting one endpoint of each exceptional edge, and the lower examples are disjoint unions of finite blocks. This should not be confused with the problem in which the local budget counts deleted vertices (Erd\H os problem \#750), which behaves differently.
+
+\subsection{Finite graphs and the Gallai--Lov\'asz exponent}
+Erd\H os \cite[pp.~169--170]{er81} recorded the Gallai--Lov\'asz finite exponent $1-1/r$ for $r+2$ colours and asked whether it is best possible. For a single finite graph every exponent is achievable with a large enough constant, so the question needs a uniform formulation. For $k\ge4$ put $\alpha_k=1-1/(k-3)$.
+
+\begin{theorem}\label{thm:finite}
+For finite graphs of chromatic number at least $k\ge4$ the following two infima both equal $\alpha_k$:
+\begin{enumerate}[itemsep=0pt]
+\item the infimum of $\alpha\ge0$ for which there are a constant $C$ and such graphs of arbitrarily large odd girth with $b(H)\le C|V(H)|^\alpha$ for every nonempty subgraph $H$;
+\item the infimum of $\alpha\ge0$ such that for every $\varepsilon>0$ some such graph satisfies $b(H)\le\varepsilon|V(H)|^\alpha$ for every nonempty subgraph $H$.
+\end{enumerate}
+For $k\ge5$ the first infimum is attained; for $k=4$ it is not, and the construction gives logarithmic cost. Both infima are smaller than the exponent $1-1/(k-2)$ of the Lov\'asz example.
+\end{theorem}
+\begin{proof}
+\emph{Lower bounds.} Pad a finite graph with isolated vertices so that the budget is defined at all orders. Let $0\le\alpha<1$, $s=1/(1-\alpha)$ and $n=\lceil(4\max(C,1)l)^s\rceil$; then $Cn^\alpha\le n/(4l)$ and $n\ge4l$, and the packing argument of Section~\ref{sec:upper} gives edge sets $E(l)$ of size $O_{C,\alpha}(l^s)$ meeting all odd cycles of length at most $l$, even when $\alpha=0$. So the proof of Theorem~\ref{thm:cover} applies with a starting scale $J$ that depends only on $C,\alpha,k$. If the odd girth exceeds $2^J$ we may take $E_J=\varnothing$, and no deletion is needed. If $\alpha<\alpha_k$ then $s<k-3$, and $d=k-3$ gives at most $k-1$ colours for odd girth above $2^J$, a contradiction. This proves the lower bound for the first infimum. The second property implies the first (take $\varepsilon\le1$; a shortest odd cycle of length $g$ needs $1\le\varepsilon g^\alpha$, which forces large odd girth when $\alpha>0$, while at $\alpha=0$ any $\varepsilon<1$ forbids odd cycles).
+
+\emph{Upper bounds.} Use single blocks of Theorem~\ref{thm:expand} with $a=k-3$; their odd girth tends to infinity by the remark after \eqref{eq:small}. For $a\ge2$ their costs satisfy the first property at $\alpha_k$ with a uniform constant. For any $\alpha>\alpha_k$, including $a=1$, their uniform cost bounds are $o(n^\alpha)$ and a large first mesh removes every cost below a prescribed order, which gives the second property.
+
+\emph{Non-attainment at $k=4$.} If $b(G)\le C$ and $\og(G)>2C$, delete at most $C$ edges to make $G$ bipartite, and consider the set $Y$ of their at most $2C$ endpoints; $G[Y]$ is bipartite since its odd girth exceeds $|Y|$. Give one side of a bipartition of $G[Y]$ a third colour. It is independent in $G$ and meets every deleted edge, so $G$ is 3-colourable.
+
+\emph{Comparison.} $1-1/(k-3)<1-1/(k-2)$ for $k\ge4$.
+\end{proof}
+Both infima are unchanged if exactly $k$ colours are required, by deleting vertices one at a time. For five colours the infimum is $1/2$: a fixed multiple of $\sqrt n$ suffices for arbitrarily large odd girth and no fixed multiple of a smaller power does.
+
+\section{Signed graphs}\label{sec:signed}
+\emph{This section compares the classical relation between odd girth and chromatic number with its analogue for signed graphs, using the cover-to-colouring idea of Lemma~\ref{lem:plus}. It can be read independently.}
+
+A signed graph has a sign $\sigma_e\in\{+1,-1\}$ on each edge; we allow one positive and one negative edge on the same pair (a \emph{digon}), but no loops. A vertex set is \emph{balanced} if there are signs $s_x$ with $s_xs_y=\sigma_{xy}$ for every edge inside it; equivalently it contains no closed walk with negative sign product. Write $\chi_b$ for the least number of balanced sets covering the vertices (Zaslavsky \cite{zas} studied signed colourings in general) and $g_-$ for the negative girth, the length of a shortest negative cycle, a digon counting as length two. Let $\lambda(n,p)$ be the largest odd girth of an $n$-vertex graph with $\chi\ge p$, and $\lambda_s(n,p)$ the largest negative girth of an $n$-vertex signed graph with $\chi_b\ge p$. Their orders, $\Theta(n^{1/(p-2)})$ for fixed $p\ge3$ and $\Theta(n^{1/(p-1)})$ for fixed $p\ge2$, are known (the upper bound for $\lambda$ is due to Kierstead, Szemer\'edi and Trotter \cite{kst}; both are discussed by Wang \cite{wang}), and Wang asked \cite[\S5.3]{wang} for direct implications between them.
+
+\begin{theorem}[Direct reductions]\label{thm:signed}
+For $p\ge2$ and $n\ge p+1$,
+\[
+ \tfrac13\lambda(n,p+1)\le\lambda_s(n,p)\le\lambda(2n,p+1).
+\]
+Hence either order-of-magnitude estimate implies the other (adding isolated vertices to adjust orders).
+\end{theorem}
+\begin{proof}
+\emph{Lower inequality.} Let $G$ have $n$ vertices, $\chi(G)\ge p+1$ and odd girth $g\ge7$. Form a signed graph on $V(G)$ by putting an edge of sign $(-1)^j$ between the distinct ends of each walk of length $j\in\{1,2,3\}$. A pair cannot receive both signs, since that would give an odd closed walk of length at most six. A negative cycle of length $c$ expands into an odd closed walk of length at most $3c$ in $G$, so $g_-\ge g/3$. For a balanced class $U$ with signs $s_u$, give each neighbour $w$ of $u\in U$ the sign $-s_u$. This is consistent: two roots $u,u'$ of $w$ are joined by a walk of length two, so $s_u=s_{u'}$; a neighbour that lies in $U$ is joined to its root by an edge of sign $-1$; and adjacent neighbours $w,w'$ with roots $u,u'$ are joined via a walk of length three of sign $-1$ (or $u=u'$, giving a triangle, which is excluded), so they get opposite signs. Thus $N[U]$ is bipartite, and Lemma~\ref{lem:plus} gives $\chi(G)\le\chi_b+1$, so $\chi_b\ge p$. If $g<7$ the inequality holds via the complete signed graph with digons on every pair, for which $\chi_b=n\ge p$ and $g_-=2\ge g/3$.
+
+\emph{Upper inequality.} Given a signed graph on $n$ vertices with $\chi_b\ge p$ and negative girth $g_-$, form the two-sheet cover: replace each vertex $x$ by an adjacent pair $(x,+1),(x,-1)$, and for each signed edge $xy$ join $(x,\epsilon)$ to $(y,-\sigma_{xy}\epsilon)$ for both $\epsilon$. Each step changes the second coordinate by the factor $-\sigma$ of the projected edge, or by $-1$ inside a pair. On a closed walk of odd length the product of these factors is $+1$, so the projected walk, with steps inside pairs deleted, has sign product $-1$; hence the odd girth is at least $g_-$. From a proper colouring of the cover with $c$ colours choose in each pair a vertex not coloured $c$. Chosen vertices of equal colour are pairwise non-adjacent, which means their second coordinates are compatible with every signed edge between them, so each colour class is balanced and $\chi_b\le c-1$. This is Csorba's construction \cite{csorba} applied to the sign cover.
+\end{proof}
+
+\section{Close to a critical power}\label{sec:border}
+\emph{At an integer exponent the random partitions of Section~\ref{sec:upper} lose two logarithmic factors. This section states that a deterministic separator argument recovers one of them; the proof is in Appendix~\ref{app:border}.}
+
+\begin{proposition}\label{prop:border}
+For each integer $d\ge2$ there is $c_d>0$ such that if $b_G(n)\le c_dn^{1-1/d}/\log n$ for all large $n$, then $\chie(G)\le d+2$.
+\end{proposition}
+So a graph retaining $d+3$ colours must exceed this budget infinitely often, whereas $O_d(n^{1-1/d})$ allows $d+3$ colours by Theorem~\ref{thm:expand}. The remaining logarithm comes from the length of the root paths: a vertex marked at a late scale may have entered the layers much earlier, and following the path further back loses its protection against the later deletions.
+
+\section{Open problems}\label{sec:open}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item At an integer exponent $t$, does some fixed multiple of $n^{1-1/t}$ force at most $t+2$ colours after finite deletion? Equivalently in spirit: can the logarithm in Proposition~\ref{prop:border} be removed, and can five colours survive under $b_G(n)\le\sqrt n$?
+\item Where exactly is the transition from three to four colours, between about $\log n/\log\log n$ (Adamczewski and Bloom) and $O(\log n)$ (Theorem~\ref{thm:expand})?
+\item Does $\beta(f)$ alone determine $\chi^*(f)$ in Proposition~\ref{prop:irregular}? The staircase with $\beta=1/3$ is a test case.
+\item The questions for chromatic number above $\aleph_0$ (Erd\H os problem \#111) and for vertex budgets are different and are not addressed here.
+\end{enumerate}
+
+\section*{Reproducibility and checks}
+The package contains \texttt{code/run\_all.py}, which reruns every finite check; recorded outputs are in \texttt{code/results/}. The checks are exact (integer arithmetic and a SAT solver), with one floating-point diagnostic labelled as such. They confirm: the budget exponents of the examples, including the staircase value $1/3$ at $N=a_i^{3/2}$ and the degeneracy of exponents $1+1/i$; that $B_{d,M}$ has the order, degree bound, odd girth $\ge2M$ and chromatic number exactly $d+2$ for $(d,M)\in\{(1,2),(1,3),(1,5),(2,2),(2,3),(3,2)\}$; that the expanding-layer block for $a=1$ is not 3-colourable but is 4-colourable for $(M,R)\in\{(4,2),(4,3),(8,2)\}$ and becomes bipartite after deleting the edges incident with height zero; the two constructions of Theorem~\ref{thm:signed} on all 4096 signed graphs on four vertices (with digons) and on all 21 connected graphs with 7 to 9 vertices and odd girth at least 7. Finite checks cannot verify the asymptotic statements; those rest on the proofs.
+
+\section*{AI-use statement}
+This paper was prepared with AI assistance. The arguments were checked internally by independent AI readings, adversarial audits and the finite computations above. It has not been peer reviewed, and no result is formally verified.
+
+\appendix
+\section{The antipodal parity count}\label{app:fan}
+\emph{This appendix proves $\chi(B_{d,M})\ge d+2$; Theorem~\ref{thm:expand} uses the same count.}
+
+Triangulate each unit cube of the boundary of $[-M,M]^{d+1}$ by the simplices obtained by increasing its free coordinates one at a time, in all orders. These triangulations agree on common faces, and negation maps simplices to simplices (it reverses the order of the steps). Restricting to the first $j+1$ coordinate axes gives a triangulated $j$-sphere $S_j$, $0\le j\le d$; cutting $S_j$ by the hyperplane where coordinate $j+1$ vanishes gives two hemispheres, subcomplexes exchanged by negation, meeting in $S_{j-1}$.
+
+Suppose $c$ is a proper colouring of $B_{d,M}$ with colours $1,\dots,d+1$. Label $x$ by $+c(x)$ if $c(x)<c(-x)$ and by $-c(-x)$ otherwise. Antipodes are adjacent, so $c(x)\ne c(-x)$, and the labels are nonzero, odd under negation and of magnitude at most $d$. No simplex contains two vertices $x,y$ with opposite labels: such $x,y$ satisfy $\|x-y\|_\infty\le1$, so $x$ and $-y$ are distinct adjacent vertices, and opposite labels would force equal colours on $x$ and $-y$ (or on $-x$ and $y$).
+
+Call a simplex \emph{alternating} if its labels have distinct magnitudes and their signs alternate in increasing order of magnitude. Count alternating simplices whose smallest magnitude has positive sign. On $S_0=\{\pm x\}$ there is exactly one. In a $j$-simplex the number of positive alternating facets is odd exactly when the simplex itself is alternating (of either sign): a repeated magnitude gives either no such facet or two (delete either copy); with distinct magnitudes, an alternating string has exactly one positive alternating facet among its two end deletions, and a non-alternating string that becomes alternating after one deletion has exactly one equal-sign adjacency, either entry of which can be deleted. Counting incidences between $j$-simplices of the positive hemisphere of $S_j$ and their positive alternating facets modulo two, interior facets cancel and the boundary $S_{j-1}$ contributes an odd number by induction. Hence the positive hemisphere contains an odd number of alternating $j$-simplices of either sign, and by negation this equals the number of positive alternating $j$-simplices on all of $S_j$. At $j=d$ an alternating simplex needs $d+1$ distinct magnitudes, which is impossible. This is Fan's argument \cite{fan}.
+
+\section{Proof of Proposition~\ref{prop:border}}\label{app:border}
+\emph{This appendix replaces the random partition of Section~\ref{sec:upper} by a deterministic colouring that controls diameters in several overlapping windows of layers at once.}
+
+\begin{lemma}[Simultaneous separation]\label{lem:multi}
+Let $D,d$ be positive integers and $\theta>0$. There are $\delta>0$ and $J_0$ such that the following holds for every $J\ge J_0$. Let $Q$ be a graph whose vertices are divided into finite levels $j\ge J$, level $j$ having at most $\delta L_j^d$ vertices, where $L_j=2^j/j$. Then $V(Q)$ can be coloured with $d$ colours so that for every window $I_a=[a,a+D-1]$, $a\ge J$, every monochromatic component of $Q[I_a]$ has diameter at most $\theta L_a$ in the metric of $Q$ restricted to levels $\max(J,a-dD)$ through $a+D-1+dD$. Here $Q[I]$ is the subgraph induced by the levels in $I$; paths measuring diameter may use any colours.
+\end{lemma}
+\begin{proof}
+Let $X_1=V(Q)$. At stage $h=1,\dots,d$ use, for the window $I_a$, the metric $\rho_{h,a}$ of $Q$ restricted to levels $\max(J,a-(d-h+1)D)$ through $a+D-1+(d-h+1)D$ (distances may be infinite). If $I_a$ and $I_b$ meet, the domain of $\rho_{h+1,b}$ lies inside that of $\rho_{h,a}$, so $\rho_{h,a}\le\rho_{h+1,b}$ there.
+
+\emph{Constants.} Fix $\eta_1\le\theta/8$ and $\eta_{h+1}=2^{-D-3}\eta_h$, and put $r_{h,a}=\lfloor\eta_hL_a\rfloor$. For $J$ large these radii are at least $\eta_hL_a/2$; when $I_a$ and $I_b$ meet, $L_b/L_a\in[2^{-D},2^D]$ and so $2r_{h+1,b}\le r_{h,a}$.
+
+\emph{Invariant.} We maintain, for every window $I_a$ and every vertex $z$ in the domain of $\rho_{h,a}$,
+\[
+ |X_h\cap Q[I_a]\cap B_{\rho_{h,a}}(z,2r_{h,a})|\le K_h\delta L_a^{d-h+1},\tag{$*$}
+\]
+with constants $K_h$ independent of $\delta$ and $J$. For $h=1$ the total size of the window suffices.
+
+\emph{Exchange step.} For $h<d$ and each window independently, let $Y_a$ be a largest subset of $X_h\cap Q[I_a]$ whose induced components have $\rho_{h,a}$-diameter at most $4r_{h,a}$, and let $Z_a$ be the rejected vertices. Write $r=r_{h,a}$ and use $\rho_{h,a}$-balls. For each integer $r\le t<2r$ we may add the rejected vertices of $B(z,t)$ to $Y_a$ if we remove the retained vertices at distance exactly $t+1$: no edge jumps the removed sphere, and the inner ball has diameter at most $2t<4r$. By maximality, and since these spheres are disjoint,
+\[
+ r\,|Z_a\cap B(z,r)|\le|X_h\cap Q[I_a]\cap B(z,2r)|.
+\]
+Put $X_{h+1}=\bigcup_aZ_a$ and give colour $h$ to $X_h\setminus X_{h+1}$. Within each window these vertices lie in $Y_a$, which gives the diameter bound there, and a fortiori in the larger domain of $\rho_{1,a}$.
+
+\emph{Propagation.} For a window $I_b$ at the next stage, at most $2D-1$ windows $I_a$ meet it. A test ball of radius $2r_{h+1,b}$ is contained in each old ball of radius $r_{h,a}$ about the same centre. The exchange inequality and $(*)$ give $(*)$ at stage $h+1$, because $1/r_{h,a}\le2/(\eta_hL_a)$ and $L_a,L_b$ are comparable.
+
+\emph{Last colour.} Give $X_d$ colour $d$, and choose $\delta$ with $K_d\delta L_a<r_{d,a}$. If a component in $I_a$ had two points at $\rho_{d,a}$-distance greater than $r_{d,a}$, a path between them inside the component would visit at least $r_{d,a}+1$ distinct points of the test ball about its first vertex, contradicting $(*)$. This proves the lemma, including $d=1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:border}]
+\emph{Order of constants.} Given $d$, fix $D=3d+6$ and $\theta$ small in terms of $d$ (for example $\theta=2^{-dD-14}$ suffices below); take $\delta,J_0$ from Lemma~\ref{lem:multi}; then $\epsilon$ with $C_d\epsilon\le\delta$; then $c_d$; then $J$ large.
+
+Take $l=2^j$ and $n=\lfloor\epsilon(2^j/j)^d\rfloor$. For fixed $\epsilon>0$ the ratio of the budget $c_dn^{1-1/d}/\log n$ to $n/(4l)$ tends to $4c_d/(\epsilon^{1/d}d\log2)$; choose $c_d$ so that this is less than one. The packing argument of Section~\ref{sec:upper} then gives transversals with $|P_j|\le C_d\epsilon L_j^d$ for all $j\ge J$, by geometric summation.
+
+Form a graph $Q_0$ on the pairs $(j,x(v))$ realised by vertices $v\in A_j$ (notation of Theorem~\ref{thm:cover}), joining two different pairs if some representing vertices are within $H$-distance three; adjacent pairs have levels differing by at most three. Let $Q$ join pairs at $Q_0$-distance at most three, and apply Lemma~\ref{lem:multi} to $Q$.
+
+Extend each colour class to its closed neighbourhood in $Q_0$, and put every pair covered only once into one extra class, so that every pair lies in at least two classes; adjacent pairs of the extra class have the same original colour. Use the staggered blocks of Theorem~\ref{thm:cover} on these $d+1$ classes, keeping at each layer only its $d$ active classes; every vertex is still covered.
+
+Fix a block of one class starting at $b$, and put $a=\max(J,b-3)$. Each $Q_0$-component of the class within the block lies within one $Q_0$-step of a single monochromatic component of $Q[I_a]$: for an extended class choose for each pair one neighbour (or itself) of the original colour; consecutive choices are at $Q_0$-distance at most three, and all lie in $I_a$ because the block has length at most $3d$. For the extra class use the pairs themselves.
+
+\emph{Change of metric.} Put $i=\max(J,a-dD-9)$. Paths supplied by the lemma use levels at least $\max(J,a-dD)$; expanding a $Q$-edge into at most three $Q_0$-steps lowers this by at most six, and the witnessing $H$-path of length at most three for a $Q_0$-step lies in the closed neighbourhood of its endpoints. Hence these paths avoid $T_i$ when $i>J$, and when $i=J$ the relevant edges are already absent. Root paths survive in $H-E_i$ by the first-contact rule.
+
+\emph{Radius.} Fix one original pair of the monochromatic component. Any other relevant pair is reached in at most $3\theta L_a+1$ steps of $Q_0$, and by the upper margin in the lemma each step costs at most $2(a+(d+1)D+6)+3$ in $H-E_i$, including the paths to the two roots. So the closed neighbourhood of all represented vertices lies in a ball of radius at most
+\[
+ (3\theta L_a+1)\bigl(2(a+(d+1)D+6)+3\bigr)+a+D+1 .
+\]
+Twice this plus one is below $2^i$ for $J$ large, since $i\ge a-dD-9$ and $\theta$ is small. Parity of distance gives a bipartition of this neighbourhood, whose induced edges agree in $H$ and $H-E_i$. Different components have neither touching nor adjacent neighbourhoods by the definition of $Q_0$. The separation between blocks and Lemma~\ref{lem:plus} finish the proof as in Theorem~\ref{thm:cover}.
+\end{proof}
+
+\begin{thebibliography}{99}\small
+\bibitem{fme} T.~Adamczewski and T.~F.~Bloom, \emph{FrontierMath Erd\H os}, arXiv:2609.25050 (2026), Appendix~B.2, Theorem~2. \url{https://arxiv.org/abs/2609.25050}
+\bibitem{bartal} Y.~Bartal, Probabilistic approximation of metric spaces and its algorithmic applications, \emph{Proceedings of the 37th Conference on Foundations of Computer Science} (1996), 184--193. \url{https://doi.org/10.1109/SFCS.1996.548477}
+\bibitem{ep74} T.~F.~Bloom, Erd\H os problem \#74, \url{https://www.erdosproblems.com/74}, accessed 11 December 2026.
+\bibitem{ckr} G.~C\u alinescu, H.~Karloff and Y.~Rabani, Approximation algorithms for the 0-extension problem, \emph{SIAM J. Comput.} 34(2) (2005), 358--372. \url{https://doi.org/10.1137/S0097539701395978}
+\bibitem{csorba} P.~Csorba, Homotopy types of box complexes, \emph{Combinatorica} 27(6) (2007), 669--682. \url{https://doi.org/10.1007/s00493-007-2204-x}
+\bibitem{er81} P.~Erd\H os, Problems and results on finite and infinite combinatorial analysis II, \emph{L'Enseignement Math.} 27 (1981), 163--176. \url{https://www.renyi.hu/~p_erdos/1981-22.pdf}
+\bibitem{er87} P.~Erd\H os, Some problems on finite and infinite graphs, \emph{Contemporary Mathematics} 65 (1987), 223--228. \url{https://doi.org/10.1090/conm/065/891250}
+\bibitem{ehs} P.~Erd\H os, A.~Hajnal and E.~Szemer\'edi, On almost bipartite large chromatic graphs, in \emph{Theory and Practice of Combinatorics}, Annals of Discrete Mathematics 12 (1982), 117--123. \url{https://doi.org/10.1016/S0304-0208(08)73497-2}
+\bibitem{fan} K.~Fan, A generalization of Tucker's combinatorial lemma with topological applications, \emph{Ann. of Math.} 56(3) (1952), 431--437. \url{https://doi.org/10.2307/1969651}
+\bibitem{kk} A.~Kamal and R.~Karasev, Systolic inequalities and chromatic number, arXiv:2210.17090 (2022). \url{https://arxiv.org/abs/2210.17090}
+\bibitem{kst} H.~A.~Kierstead, E.~Szemer\'edi and W.~T.~Trotter, On coloring graphs with locally small chromatic number, \emph{Combinatorica} 4(2--3) (1984), 183--185. \url{https://doi.org/10.1007/BF02579219}
+\bibitem{mat} J.~Matou\v{s}ek, \emph{Using the Borsuk--Ulam Theorem}, Springer, Berlin, 2008. \url{https://doi.org/10.1007/978-3-540-76649-0}
+\bibitem{h1} preternatural-tocsin, Step H1 of Erd\H os problem 74, square-root variant (Lean proof), Left to Solve, 27 November 2026. \url{https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt.R1.H1}
+\bibitem{lts} preternatural-tocsin, Refutation of the square-root variant of Erd\H os problem 74 (Lean proof), Left to Solve, 27 November 2026. \url{https://lefttosolve.com/p/Erdos74.erdos_74.variants.sqrt}
+\bibitem{rodl} V.~R\"odl, Nearly bipartite graphs with large chromatic number, \emph{Combinatorica} 2(4) (1982), 377--383. \url{https://doi.org/10.1007/BF02579434}
+\bibitem{wang} L.~Wang, An Erd\H os--Gallai conjecture for signed graphs, arXiv:2509.07724 (2025). \url{https://arxiv.org/abs/2509.07724}
+\bibitem{zas} T.~Zaslavsky, Signed graph coloring, \emph{Discrete Math.} 39(2) (1982), 215--228. \url{https://doi.org/10.1016/0012-365X(82)90144-3}
+\end{thebibliography}
+\end{document}
